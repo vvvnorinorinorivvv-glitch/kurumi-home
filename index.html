@@ -438,10 +438,12 @@
       }
 
       /* ---- Login bonus (phone portrait only) ----
-         A gem counter along the bottom edge, shifted right of the
-         menu column so it never overlaps the 設定 button above it
-         or the kagami mochi decoration in the bottom-left corner,
-         and still clear of Kurumi's shoes. Once a day, on the
+         A gem counter along the bottom edge, right of the menu
+         column and the kagami mochi decoration in the bottom-left
+         corner. Its right edge is anchored 12px to the left of
+         Kurumi's left shoe (see the @supports block below), so it
+         never overlaps her foot at any screen size, however many
+         digits the count grows to. Once a day, on the
          first portrait open, a compact stamp card slides in over
          the desk at the bottom-right: it never covers her face or
          body, the buttons, or the bubble, and closing it leaves
@@ -452,13 +454,14 @@
         position: absolute; z-index: 6;
         left: 88px;
         bottom: calc(14px + var(--safe-bottom));
-        display: flex; align-items: center; gap: 4px;
-        padding: 6px 11px 6px 8px;
+        display: flex; align-items: center; gap: 3px;
+        padding: 5px 9px 5px 7px;
         border: 2.5px solid #ffd3e2; border-radius: 999px;
         background: rgba(255, 252, 253, 0.94);
         box-shadow: 0 5px 14px rgba(150, 70, 110, 0.3);
         color: #8a3a5c;
-        font-family: inherit; font-size: 12.5px; font-weight: 800; line-height: 1;
+        font-family: inherit; font-size: 12px; font-weight: 800; line-height: 1;
+        white-space: nowrap;
         cursor: pointer;
         transition: bottom 0.4s ease, transform 0.12s ease;
       }
@@ -466,13 +469,37 @@
       .gem-pill:focus-visible, .login-bonus-close:focus-visible {
         outline: 3px solid #ff5f9e; outline-offset: 2px;
       }
-      .gem-pill .gem-icon { width: 17px; height: 17px; }
-      .gem-pill strong { font-size: 14.5px; font-variant-numeric: tabular-nums; }
+      .gem-pill .gem-icon { width: 16px; height: 16px; }
+      .gem-pill strong { font-size: 14px; font-variant-numeric: tabular-nums; }
       .gem-pill.pop { animation: gem-pop 0.55s ease; }
       @keyframes gem-pop {
         0% { transform: scale(1); }
         40% { transform: scale(1.18); }
         100% { transform: scale(1); }
+      }
+      /* Anchor the counter by its right edge, 12px left of her
+         left shoe. The shoe starts at 31.5% of the artwork's
+         width, and her wrap's left edge and width use the same
+         formulas as .kurumi-wrap above, so the gap holds on
+         tall fullscreen phones (where her feet sit lowest over
+         the counter) and narrower screens alike. The press and
+         pop transforms keep the -100% shift, so the counter
+         grows leftwards, away from her foot, never over it. */
+      @supports (width: 1cqw) {
+        .gem-pill {
+          --kw: min(46.05cqh, calc(100cqw - 88px), 478px);
+          left: calc(
+            max(80px, min(calc(54cqw - var(--kw) / 2), calc(100cqw - 8px - var(--kw))))
+            + var(--kw) * 0.315 - 12px
+          );
+          transform: translateX(-100%);
+        }
+        .gem-pill:active { transform: translateX(-100%) scale(0.94); }
+        @keyframes gem-pop {
+          0% { transform: translateX(-100%) scale(1); }
+          40% { transform: translateX(-100%) scale(1.18); }
+          100% { transform: translateX(-100%) scale(1); }
+        }
       }
       .gem-icon { width: 19px; height: 19px; flex: 0 0 auto; }
       .gem-icon .gem-body {
